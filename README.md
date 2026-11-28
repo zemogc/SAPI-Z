@@ -31,6 +31,7 @@ y deja que la IA redacte anuncios, estime precios y responda preguntas sobre tu 
 - [Asistente de IA](#asistente-de-ia)
 - [Inicio rápido](#inicio-rápido)
 - [Pruebas](#pruebas)
+- [Verificación](#verificación)
 - [Arquitectura](#arquitectura)
 - [Licencia](#licencia)
 
@@ -134,7 +135,29 @@ La configuración por defecto usa SQLite. Para MySQL, cambia `DB_CONNECTION` y l
 php artisan test
 ```
 
-59 pruebas cubren el CRUD, las validaciones, la sincronización del estado de las propiedades, los indicadores del panel, la exportación CSV y el asistente. Las pruebas del asistente usan un proveedor falso y un transporte HTTP simulado que verifica la petición exacta enviada a la API, así que no consumen tokens.
+62 pruebas cubren el CRUD, las validaciones, la sincronización del estado de las propiedades, los indicadores del panel, la exportación CSV y el asistente. Las pruebas del asistente usan un proveedor falso y un transporte HTTP simulado que verifica la petición exacta enviada a la API, así que no consumen tokens.
+
+## Verificación
+
+Verificación manual de la migración a **Laravel 12.74** (PR #45), hecha el 28-nov-2026 con la imagen del `Dockerfile` (PHP 8.3, SQLite con los datos de demostración):
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Suite del proyecto | `php artisan test` dentro del contenedor | **62 pruebas, 187 aserciones, todas en verde** |
+| Arranque del contenedor | `docker run` con el entrypoint real (`artisan serve`) | Responde 200 en `/` y `/login`; sin avisos ni errores en el log |
+| Login | `demo@sapiz.co` / `password` por HTTP: formulario, token CSRF, redirección | Entra al panel y `/dashboard` responde 200; una contraseña incorrecta no entra |
+| Asistente en modo local (sin clave) | `/asistente/preguntar`, `/describir`, `/estimar` | Responden 200 con el modo local (estimación con 13 comparables) |
+| Asistente con IA | Servidor Anthropic **simulado** (`ANTHROPIC_BASE_URL`) para recorrer el SDK real | Las tres rutas responden 200; el texto Markdown se convierte a HTML y la estimación llega con `fuente: ia`; una pregunta vacía da 422 |
+| Exportación CSV | `/transacciones/exportar` y `?tipo=venta` | 200 `text/csv`, separador `;`, encabezado `ID;Fecha;Tipo;Propiedad;Ciudad;Cliente;Email;Monto;Notas` y 18 filas; el filtro por tipo funciona |
+| Invitado | Las mismas rutas sin sesión | Redirigen al login |
+
+**No se encontró nada roto por el salto 11 → 12**, así que no hubo que cambiar código.
+
+**Lo que NO cubre esta verificación:**
+- No se llamó a la API real de Anthropic (no hay clave en el entorno de pruebas): la IA se probó contra un servidor simulado que devuelve respuestas válidas, no contra Claude.
+- No se probó la interfaz en un navegador (JavaScript, estilos ni el recorrido visual): solo las respuestas HTTP.
+- El contenedor usa PHP 8.3; el `composer.lock` se resolvió contra PHP 8.2 (mínimo declarado), que no se ejecutó.
+- La app **no está desplegada**; esto no sustituye una prueba en el entorno de destino.
 
 ## Arquitectura
 
