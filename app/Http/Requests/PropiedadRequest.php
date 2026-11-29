@@ -31,10 +31,16 @@ class PropiedadRequest extends FormRequest
             'tamano' => ['required', 'numeric', 'min:1', 'max:100000'],
             'numero_habitaciones' => ['required', 'integer', 'min:0', 'max:50'],
             'banos' => ['nullable', 'integer', 'min:0', 'max:30'],
-            'precio' => ['required', 'numeric', 'min:1'],
+            // La columna es decimal(15,2): un valor mayor da 500 en MySQL estricto
+            'precio' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
             'estado' => ['required', Rule::in(Propiedad::ESTADOS)],
             'descripcion' => ['nullable', 'string', 'max:5000'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['precio.max' => 'El precio no puede superar $ 9.999.999.999.999.'];
     }
 
     public function attributes(): array

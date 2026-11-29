@@ -52,4 +52,24 @@ class ClienteTest extends TestCase
 
         $this->assertModelExists($transaccion->cliente);
     }
+
+    public function test_el_listado_ordena_por_nombre_completo_y_no_repite_entre_paginas(): void
+    {
+        // 13 clientes con el mismo nombre (más de una página de 12). Con solo ORDER BY nombre el
+        // orden entre empates no está definido: MySQL puede repetir o saltarse filas entre páginas.
+        $apellidos = ['Zapata', 'Vélez', 'Torres', 'Salazar', 'Ríos', 'Quintero', 'Pérez', 'Ospina', 'Muñoz', 'López', 'Gómez', 'Díaz', 'Arango'];
+        foreach ($apellidos as $apellido) {
+            Cliente::factory()->create(['nombre' => 'Juan', 'apellido' => $apellido]);
+        }
+
+        $user = User::factory()->create();
+        $pagina = fn (int $n) => $this->actingAs($user)->get(route('clientes.index', ['page' => $n]))
+            ->assertOk()
+            ->viewData('clientes')
+            ->pluck('apellido')
+            ->all();
+
+        $esperado = collect($apellidos)->sort(fn ($a, $b) => strcmp($a, $b))->values()->all();
+        $this->assertSame($esperado, [...$pagina(1), ...$pagina(2)]);
+    }
 }

@@ -30,6 +30,12 @@ class AsistenteController extends Controller
 
     public function preguntar(Request $request): JsonResponse
     {
+        // El chat reenvía toda la conversación y el modelo solo usa los 10 últimos mensajes
+        // (AsistenteInmobiliario::responder); sin recortarla, desde la pregunta 12 max:20 daba 422.
+        if (is_array($request->input('historial'))) {
+            $request->merge(['historial' => array_slice($request->input('historial'), -10)]);
+        }
+
         $datos = $request->validate([
             'pregunta' => ['required', 'string', 'max:1000'],
             'historial' => ['array', 'max:20'],
