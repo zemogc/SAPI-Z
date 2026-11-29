@@ -129,6 +129,6 @@
     @endif
 
     <script type="application/json" id="dashboard-data">
-        {!! json_encode(['ventasPorMes' => $ventasPorMes, 'precioM2' => $precioM2PorCiudad]) !!}
+        {!! json_encode(['ventasPorMes' => $ventasPorMes, 'precioM2' => $precioM2PorCiudad], JSON_HEX_TAG | JSON_HEX_AMP) !!}
     </script>
 </x-app-layout>

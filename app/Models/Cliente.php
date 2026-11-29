@@ -38,11 +38,12 @@ class Cliente extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($texto) {
-            $q->where('nombre', 'like', "%{$texto}%")
-                ->orWhere('apellido', 'like', "%{$texto}%")
-                ->orWhere('email', 'like', "%{$texto}%")
-                ->orWhere('telefono', 'like', "%{$texto}%");
+        $patron = patron_like($texto);
+
+        return $query->where(function (Builder $q) use ($patron) {
+            foreach (['nombre', 'apellido', 'email', 'telefono'] as $columna) {
+                $q->orWhereRaw("{$columna} like ? escape '!'", [$patron]);
+            }
         });
     }
 }

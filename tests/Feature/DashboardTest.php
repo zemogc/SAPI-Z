@@ -34,6 +34,19 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertOk();
     }
 
+    public function test_los_datos_de_las_graficas_no_rompen_el_html(): void
+    {
+        // "<!--<script>" dentro de un <script> deja al parser en estado "double escaped": la
+        // etiqueta de cierre ya no cierra el bloque y el resto de la página se vuelve texto.
+        Propiedad::factory()->create(['ciudad' => '<!--<script>', 'tamano' => 100, 'precio' => 300000000]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('<!--<script>', false)
+            ->assertSee('\u003C!--\u003Cscript\u003E', false);
+    }
+
     public function test_exporta_transacciones_filtradas_en_csv(): void
     {
         Transaccion::factory()->create(['tipo_transaccion' => 'venta', 'notas' => 'Pago de contado']);

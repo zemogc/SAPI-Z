@@ -42,6 +42,20 @@ class PropiedadTest extends TestCase
             ->assertDontSee('San Fernando');
     }
 
+    public function test_la_busqueda_trata_porcentaje_y_guion_bajo_como_texto(): void
+    {
+        Propiedad::factory()->create(['direccion' => 'Calle 5 # 38-25, San Fernando', 'ciudad' => 'Cali', 'descripcion' => 'Casa remodelada']);
+        Propiedad::factory()->create(['direccion' => 'Carrera 7 # 72-10, Chapinero', 'ciudad' => 'Bogotá', 'descripcion' => 'Financiación del 100% disponible']);
+        Propiedad::factory()->create(['direccion' => 'Lote_3, Pance', 'ciudad' => 'Cali', 'descripcion' => 'Lote esquinero']);
+
+        // Antes "%" y "_" eran comodines de LIKE y devolvían todo el inventario
+        $this->assertSame(['Carrera 7 # 72-10, Chapinero'], Propiedad::buscar('%')->pluck('direccion')->all());
+        $this->assertSame(['Lote_3, Pance'], Propiedad::buscar('_')->pluck('direccion')->all());
+        $this->assertSame(['Carrera 7 # 72-10, Chapinero'], Propiedad::buscar('100%')->pluck('direccion')->all());
+        $this->assertSame([], Propiedad::buscar('!')->pluck('direccion')->all());
+        $this->assertSame(2, Propiedad::buscar('cali')->count());
+    }
+
     public function test_crea_propiedad_aceptando_precio_con_separadores(): void
     {
         $respuesta = $this->actingAs($this->user)->post(route('propiedades.store'), [

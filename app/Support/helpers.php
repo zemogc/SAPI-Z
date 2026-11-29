@@ -20,3 +20,14 @@ if (! function_exists('cop')) {
         return '$ '.number_format($valor, 0, ',', '.');
     }
 }
+
+if (! function_exists('patron_like')) {
+    /**
+     * Patrón "contiene" para LIKE ... ESCAPE '!': "%" y "_" escritos por el usuario se buscan
+     * literalmente en vez de actuar como comodines ("50%" ya no coincide con todo).
+     */
+    function patron_like(string $texto): string
+    {
+        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $texto).'%';
+    }
+}
