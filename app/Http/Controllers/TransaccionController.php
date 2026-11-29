@@ -44,17 +44,30 @@ class TransaccionController extends Controller
                     $t->id,
                     $t->fecha_transaccion->toDateString(),
                     $t->tipo_transaccion,
-                    $t->propiedad?->direccion,
-                    $t->propiedad?->ciudad,
-                    $t->cliente?->nombre_completo,
-                    $t->cliente?->email,
+                    self::celdaSegura($t->propiedad?->direccion),
+                    self::celdaSegura($t->propiedad?->ciudad),
+                    self::celdaSegura($t->cliente?->nombre_completo),
+                    self::celdaSegura($t->cliente?->email),
                     (int) $t->monto_transaccion,
-                    $t->notas,
+                    self::celdaSegura($t->notas),
                 ], ';');
             }
 
             fclose($salida);
         }, 'transacciones-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Evita la inyección de fórmulas al abrir el CSV en Excel: un texto que empieza
+     * con = + - @ o tabulador se exporta precedido de un apóstrofo.
+     */
+    private static function celdaSegura(?string $valor): ?string
+    {
+        if ($valor !== null && $valor !== '' && str_contains("=+-@\t\r", $valor[0])) {
+            return "'".$valor;
+        }
+
+        return $valor;
     }
 
     private function filtrar(Builder $query, Request $request): Builder

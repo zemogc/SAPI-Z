@@ -108,4 +108,28 @@ class PropiedadTest extends TestCase
 
         $this->assertModelMissing($propiedad);
     }
+
+    public function test_tamano_con_decimales_se_guarda_sin_multiplicarse(): void
+    {
+        $datos = [
+            'direccion' => 'Calle 10 # 4-20, Centro',
+            'ciudad' => 'Cali',
+            'tipo' => 'apartamento',
+            'numero_habitaciones' => 2,
+            'precio' => '250000000',
+            'estado' => 'disponible',
+        ];
+
+        $this->actingAs($this->user)->post(route('propiedades.store'), $datos + ['tamano' => '85.5']);
+        $propiedad = Propiedad::sole();
+        $this->assertSame('85.50', $propiedad->tamano);
+
+        // Editar con el valor que muestra el formulario no debe volver a multiplicarlo
+        $this->actingAs($this->user)->put(route('propiedades.update', $propiedad), $datos + ['tamano' => '85.50']);
+        $this->assertSame('85.50', $propiedad->fresh()->tamano);
+
+        // Coma decimal, como se escribe en Colombia
+        $this->actingAs($this->user)->put(route('propiedades.update', $propiedad), $datos + ['tamano' => '72,25']);
+        $this->assertSame('72.25', $propiedad->fresh()->tamano);
+    }
 }

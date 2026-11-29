@@ -18,7 +18,7 @@ class PropiedadRequest extends FormRequest
         $this->merge([
             'tipo' => $this->tipo ? mb_strtolower($this->tipo) : null,
             'precio' => static::limpiarNumero($this->precio),
-            'tamano' => static::limpiarNumero($this->tamano),
+            'tamano' => static::limpiarDecimal($this->tamano),
         ]);
     }
 
@@ -49,7 +49,8 @@ class PropiedadRequest extends FormRequest
     }
 
     /**
-     * Acepta montos escritos como "350.000.000" o "$ 350,000,000".
+     * Montos en pesos: "350.000.000", "$ 350,000,000" o "$ 350.000.000,00". Los centavos se
+     * redondean al peso (antes se pegaban al entero: "2.500.000,00" se guardaba como 250000000).
      */
     public static function limpiarNumero(mixed $valor): mixed
     {
@@ -57,8 +58,57 @@ class PropiedadRequest extends FormRequest
             return $valor;
         }
 
-        $limpio = preg_replace('/[^0-9]/', '', $valor);
+        $numero = static::aNumero($valor);
 
-        return $limpio === '' ? null : $limpio;
+        return $numero === null ? null : number_format((float) $numero, 0, '', '');
+    }
+
+    /**
+     * Medidas con decimales: "85.5", "85,5", " 85.5 m2 ", "1.200" o "1.200,5" (antes 85.5 se
+     * guardaba como 855).
+     */
+    public static function limpiarDecimal(mixed $valor): mixed
+    {
+        if (! is_string($valor)) {
+            return $valor;
+        }
+
+        return static::aNumero($valor);
+    }
+
+    /**
+     * Interpreta separadores colombianos y anglosajones. Con "." y "," a la vez, el último es el
+     * decimal. Con un solo tipo de separador, es de miles si se repite o si lo siguen exactamente
+     * tres dígitos ("1.200", "350.000.000"); si no, es el decimal ("85.5", "2500000.50").
+     */
+    protected static function aNumero(string $valor): ?string
+    {
+        // Solo la primera cifra escrita: "85.5 m2" no debe sumar el "2" de la unidad
+        if (! preg_match('/\d[\d.,\s]*/u', $valor, $coincidencia)) {
+            return null;
+        }
+        $texto = rtrim(preg_replace('/\s+/', '', $coincidencia[0]), '.,');
+
+        $punto = strrpos($texto, '.');
+        $coma = strrpos($texto, ',');
+        if ($punto !== false && $coma !== false) {
+            $decimal = max($punto, $coma);
+        } elseif ($punto !== false || $coma !== false) {
+            $separador = $punto !== false ? '.' : ',';
+            $posicion = strrpos($texto, $separador);
+            $tresDigitos = strlen($texto) - $posicion - 1 === 3;
+            $decimal = substr_count($texto, $separador) === 1 && ! $tresDigitos ? $posicion : null;
+        } else {
+            $decimal = null;
+        }
+
+        if ($decimal === null) {
+            return preg_replace('/[^0-9]/', '', $texto);
+        }
+
+        $enteros = preg_replace('/[^0-9]/', '', substr($texto, 0, $decimal));
+        $fraccion = preg_replace('/[^0-9]/', '', substr($texto, $decimal + 1));
+
+        return ($enteros === '' ? '0' : $enteros).($fraccion === '' ? '' : '.'.$fraccion);
     }
 }
