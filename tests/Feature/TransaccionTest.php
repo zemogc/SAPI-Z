@@ -78,4 +78,19 @@ class TransaccionTest extends TestCase
             ->assertOk()
             ->assertViewHas('total', fn ($total) => (float) $total === 2500000.0);
     }
+
+    public function test_exportar_neutraliza_formulas_en_textos(): void
+    {
+        $cliente = \App\Models\Cliente::factory()->create(['nombre' => '=HYPERLINK("http://x")', 'apellido' => 'Ruiz']);
+        \App\Models\Transaccion::factory()->create(['cliente_id' => $cliente->id, 'notas' => '+57 300 000 0000']);
+
+        $csv = $this->actingAs(\App\Models\User::factory()->create())
+            ->get(route('transacciones.exportar'))
+            ->assertOk()
+            ->streamedContent();
+
+        $this->assertStringContainsString('"\'=HYPERLINK(""http://x"") Ruiz"', $csv);
+        $this->assertStringContainsString("'+57 300 000 0000", $csv);
+        $this->assertStringNotContainsString(';=HYPERLINK', $csv);
+    }
 }

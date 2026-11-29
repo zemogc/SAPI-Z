@@ -18,7 +18,7 @@ class PropiedadRequest extends FormRequest
         $this->merge([
             'tipo' => $this->tipo ? mb_strtolower($this->tipo) : null,
             'precio' => static::limpiarNumero($this->precio),
-            'tamano' => static::limpiarNumero($this->tamano),
+            'tamano' => static::limpiarDecimal($this->tamano),
         ]);
     }
 
@@ -58,6 +58,22 @@ class PropiedadRequest extends FormRequest
         }
 
         $limpio = preg_replace('/[^0-9]/', '', $valor);
+
+        return $limpio === '' ? null : $limpio;
+    }
+
+    /**
+     * Normaliza medidas con decimales: "85.5", "85,5" o " 85.5 m2 " -> "85.5".
+     * A diferencia de limpiarNumero, conserva el separador decimal (antes 85.5 se
+     * guardaba como 855).
+     */
+    public static function limpiarDecimal(mixed $valor): mixed
+    {
+        if (! is_string($valor)) {
+            return $valor;
+        }
+
+        $limpio = str_replace(',', '.', preg_replace('/[^0-9.,]/', '', $valor));
 
         return $limpio === '' ? null : $limpio;
     }
