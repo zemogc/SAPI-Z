@@ -10,6 +10,8 @@ class ClienteController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['q' => ['nullable', 'string', 'max:255'], 'tipo' => ['nullable', 'string']]);
+
         $clientes = Cliente::query()
             ->withCount('transacciones')
             ->withSum('transacciones', 'monto_transaccion')

@@ -69,7 +69,7 @@ class AsistenteController extends Controller
     private function datosPropiedad(Request $request, bool $requiereArea = false): array
     {
         $request->merge([
-            'tipo' => $request->tipo ? mb_strtolower($request->tipo) : null,
+            'tipo' => is_string($request->tipo) && $request->tipo !== '' ? mb_strtolower($request->tipo) : $request->tipo,
             'precio' => PropiedadRequest::limpiarNumero($request->precio),
         ]);
 

@@ -10,6 +10,8 @@ class PropiedadController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['q' => ['nullable', 'string', 'max:255'], 'tipo' => ['nullable', 'string'], 'estado' => ['nullable', 'string']]);
+
         $propiedades = Propiedad::query()
             ->buscar($request->query('q'))
             ->when($request->query('tipo'), fn ($q, $tipo) => $q->where('tipo', $tipo))

@@ -16,7 +16,7 @@ class PropiedadRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'tipo' => $this->tipo ? mb_strtolower($this->tipo) : null,
+            'tipo' => is_string($this->tipo) && $this->tipo !== '' ? mb_strtolower($this->tipo) : $this->tipo,
             'precio' => static::limpiarNumero($this->precio),
             'tamano' => static::limpiarDecimal($this->tamano),
         ]);
