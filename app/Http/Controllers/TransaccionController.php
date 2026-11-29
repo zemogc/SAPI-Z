@@ -59,6 +59,8 @@ class TransaccionController extends Controller
 
     private function filtrar(Builder $query, Request $request): Builder
     {
+        $request->validate(['tipo' => ['nullable', 'string'], 'desde' => ['nullable', 'date'], 'hasta' => ['nullable', 'date']]);
+
         return $query
             ->when($request->query('tipo'), fn ($q, $tipo) => $q->where('tipo_transaccion', $tipo))
             ->when($request->query('desde'), fn ($q, $desde) => $q->whereDate('fecha_transaccion', '>=', $desde))
