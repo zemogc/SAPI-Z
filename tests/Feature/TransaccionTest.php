@@ -81,10 +81,10 @@ class TransaccionTest extends TestCase
 
     public function test_exportar_neutraliza_formulas_en_textos(): void
     {
-        $cliente = \App\Models\Cliente::factory()->create(['nombre' => '=HYPERLINK("http://x")', 'apellido' => 'Ruiz']);
-        \App\Models\Transaccion::factory()->create(['cliente_id' => $cliente->id, 'notas' => '+57 300 000 0000']);
+        $cliente = Cliente::factory()->create(['nombre' => '=HYPERLINK("http://x")', 'apellido' => 'Ruiz']);
+        Transaccion::factory()->create(['cliente_id' => $cliente->id, 'notas' => '+57 300 000 0000']);
 
-        $csv = $this->actingAs(\App\Models\User::factory()->create())
+        $csv = $this->actingAs(User::factory()->create())
             ->get(route('transacciones.exportar'))
             ->assertOk()
             ->streamedContent();
