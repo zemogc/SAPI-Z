@@ -35,6 +35,16 @@ class ClienteTest extends TestCase
         $this->assertModelMissing($cliente);
     }
 
+    public function test_la_busqueda_de_clientes_no_usa_comodines_del_usuario(): void
+    {
+        Cliente::factory()->create(['nombre' => 'Laura', 'apellido' => 'Restrepo', 'email' => 'laura_r@correo.com']);
+        Cliente::factory()->create(['nombre' => 'Andrés', 'apellido' => 'Gómez', 'email' => 'andres@correo.com']);
+
+        $this->assertSame(['Laura'], Cliente::buscar('_')->pluck('nombre')->all());
+        $this->assertSame([], Cliente::buscar('%')->pluck('nombre')->all());
+        $this->assertSame(['Andrés'], Cliente::buscar('andres@')->pluck('nombre')->all());
+    }
+
     public function test_rechaza_datos_invalidos(): void
     {
         $this->actingAs(User::factory()->create())

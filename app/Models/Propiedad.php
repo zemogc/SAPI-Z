@@ -61,10 +61,13 @@ class Propiedad extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($texto) {
-            $q->where('direccion', 'like', "%{$texto}%")
-                ->orWhere('ciudad', 'like', "%{$texto}%")
-                ->orWhere('descripcion', 'like', "%{$texto}%");
+        $patron = patron_like($texto);
+
+        // ESCAPE explícito: SQLite no tiene carácter de escape por defecto en LIKE
+        return $query->where(function (Builder $q) use ($patron) {
+            foreach (['direccion', 'ciudad', 'descripcion'] as $columna) {
+                $q->orWhereRaw("{$columna} like ? escape '!'", [$patron]);
+            }
         });
     }
 
