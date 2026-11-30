@@ -75,7 +75,8 @@ class AsistenteController extends Controller
 
         return $request->validate([
             'tipo' => ['required', Rule::in(Propiedad::TIPOS)],
-            'tamano' => [$requiereArea ? 'required' : 'nullable', 'numeric', 'min:1'],
+            // Mismo tope que el formulario: un área enorme daba "INF m²" y rangos de precio desbordados
+            'tamano' => [$requiereArea ? 'required' : 'nullable', 'numeric', 'min:1', 'max:100000'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:120'],
             'numero_habitaciones' => ['nullable', 'integer', 'min:0', 'max:50'],

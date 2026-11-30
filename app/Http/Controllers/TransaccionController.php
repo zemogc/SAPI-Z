@@ -37,7 +37,9 @@ class TransaccionController extends Controller
         return response()->streamDownload(function () use ($transacciones) {
             $salida = fopen('php://output', 'w');
             fwrite($salida, "\xEF\xBB\xBF"); // BOM para que Excel respete las tildes
-            fputcsv($salida, ['ID', 'Fecha', 'Tipo', 'Propiedad', 'Ciudad', 'Cliente', 'Email', 'Monto', 'Notas'], ';');
+            // Sin carácter de escape (''): con el "\\" por defecto, un \" del usuario no duplicaba la
+            // comilla y Excel partía la fila en columnas de más
+            fputcsv($salida, ['ID', 'Fecha', 'Tipo', 'Propiedad', 'Ciudad', 'Cliente', 'Email', 'Monto', 'Notas'], ';', '"', '');
 
             foreach ($transacciones as $t) {
                 fputcsv($salida, [
@@ -50,7 +52,7 @@ class TransaccionController extends Controller
                     self::celdaSegura($t->cliente?->email),
                     (int) $t->monto_transaccion,
                     self::celdaSegura($t->notas),
-                ], ';');
+                ], ';', '"', '');
             }
 
             fclose($salida);

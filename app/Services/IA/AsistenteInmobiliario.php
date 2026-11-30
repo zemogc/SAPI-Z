@@ -18,6 +18,9 @@ class AsistenteInmobiliario
         .'Escribes en español neutro de Colombia, con tono profesional y cercano. '
         .'Los precios están en pesos colombianos (COP) y se escriben con puntos de miles, por ejemplo $ 350.000.000.';
 
+    /** Tope de precio de la columna decimal(15,2). */
+    private const PRECIO_MAXIMO = 9_999_999_999_999;
+
     public function __construct(private ProveedorIA $proveedor) {}
 
     public function usaIA(): bool
@@ -109,6 +112,14 @@ class AsistenteInmobiliario
             'required' => ['minimo', 'sugerido', 'maximo', 'explicacion'],
             'additionalProperties' => false,
         ]);
+
+        // Un JSON válido que no cumple el esquema (clave faltante, texto en vez de número, cifra
+        // desbordada) daba 500; ahora es el mismo aviso de reintento que un JSON ilegible
+        $cifraValida = fn ($v) => (is_int($v) || is_float($v)) && $v >= 0 && $v <= self::PRECIO_MAXIMO;
+        if (! $cifraValida($respuesta['minimo'] ?? null) || ! $cifraValida($respuesta['sugerido'] ?? null)
+            || ! $cifraValida($respuesta['maximo'] ?? null) || ! is_string($respuesta['explicacion'] ?? null)) {
+            throw new ErrorIA('La respuesta del asistente no tuvo el formato esperado. Intenta de nuevo.');
+        }
 
         return [
             ...$base,
