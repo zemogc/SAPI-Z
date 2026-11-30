@@ -24,6 +24,9 @@ class ConfirmablePasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // password[]=x llegaba como arreglo hasta password_verify() y daba 500
+        $request->validate(['password' => ['required', 'string']]);
+
         if (! Auth::guard('web')->validate([
             'email' => $request->user()->email,
             'password' => $request->password,

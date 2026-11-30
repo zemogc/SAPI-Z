@@ -168,11 +168,12 @@ class AsistenteInmobiliario
         $clientes = Cliente::selectRaw('tipo, count(*) as total')->groupBy('tipo')->pluck('total', 'tipo')
             ->map(fn ($total, $tipo) => "{$tipo}: {$total}")->implode(', ');
 
-        return '<cartera fecha_actual="'.now()->toDateString()."\">\n"
+        // Un registro guardado con bytes que no son UTF-8 hacía fallar al SDK (JSON_THROW_ON_ERROR)
+        return mb_scrub('<cartera fecha_actual="'.now()->toDateString()."\">\n"
             ."<propiedades formato=\"id | dirección | ciudad | tipo | área | habitaciones | baños | precio | estado\">\n{$lineasPropiedades}\n</propiedades>\n"
             ."<transacciones formato=\"fecha | tipo | propiedad | ciudad | cliente | monto\">\n{$lineasTransacciones}\n</transacciones>\n"
             ."<clientes>{$clientes}</clientes>\n"
-            .'</cartera>';
+            .'</cartera>', 'UTF-8');
     }
 
     /**
