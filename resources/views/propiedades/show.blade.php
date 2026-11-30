@@ -21,7 +21,7 @@
                 </div>
 
                 <dl class="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 text-center">
-                    <div class="p-4"><dt class="text-xs text-slate-500">Área</dt><dd class="mt-1 text-lg font-bold">{{ (float) $propiedad->tamano }} m²</dd></div>
+                    <div class="p-4"><dt class="text-xs text-slate-500">Área</dt><dd class="mt-1 text-lg font-bold">{{ area_m2($propiedad->tamano) }}</dd></div>
                     <div class="p-4"><dt class="text-xs text-slate-500">Habitaciones</dt><dd class="mt-1 text-lg font-bold">{{ $propiedad->numero_habitaciones }}</dd></div>
                     <div class="p-4"><dt class="text-xs text-slate-500">Baños</dt><dd class="mt-1 text-lg font-bold">{{ $propiedad->banos ?? '—' }}</dd></div>
                 </dl>
@@ -76,7 +76,7 @@
                                 <a href="{{ route('propiedades.show', $similar) }}" class="flex items-center justify-between gap-3 rounded-xl p-2 hover:bg-slate-50">
                                     <span class="min-w-0">
                                         <span class="block truncate text-sm font-medium text-slate-800">{{ $similar->direccion }}</span>
-                                        <span class="text-xs text-slate-500">{{ $similar->ciudad }} · {{ (float) $similar->tamano }} m²</span>
+                                        <span class="text-xs text-slate-500">{{ $similar->ciudad }} · {{ area_m2($similar->tamano) }}</span>
                                     </span>
                                     <span class="shrink-0 text-sm font-semibold text-brand-700">{{ cop($similar->precio, true) }}</span>
                                 </a>

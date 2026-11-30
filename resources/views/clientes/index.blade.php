@@ -7,6 +7,9 @@
 
     <div class="card overflow-hidden">
         <form method="GET" class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
+            {{-- Enter en la búsqueda usa el primer botón del formulario: este conserva el tipo elegido
+                 (antes era «Todos» y el filtro se perdía al buscar) --}}
+            <button type="submit" name="tipo" value="{{ request('tipo', '') }}" class="sr-only" tabindex="-1" aria-hidden="true">Buscar</button>
             <label class="relative flex-1">
                 <span class="sr-only">Buscar</span>
                 <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

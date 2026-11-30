@@ -34,7 +34,9 @@ class AsistenteController extends Controller
             'pregunta' => ['required', 'string', 'max:1000'],
             'historial' => ['array', 'max:20'],
             'historial.*.role' => ['required', Rule::in(['user', 'assistant'])],
-            'historial.*.content' => ['required', 'string', 'max:8000'],
+            // Sin tope de largo: una respuesta del asistente de más de 8.000 caracteres (una tabla de
+            // la cartera) hacía fallar con 422 todas las preguntas siguientes. El servicio la recorta.
+            'historial.*.content' => ['required', 'string'],
         ]);
 
         return $this->responder(function () use ($datos) {

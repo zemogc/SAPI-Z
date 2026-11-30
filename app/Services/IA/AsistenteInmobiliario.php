@@ -84,8 +84,8 @@ class AsistenteInmobiliario
         }
 
         $tabla = $comparables->map(fn (Propiedad $p) => sprintf(
-            '- %s, %s | %s | %s m² | %d hab | %s baños | %s | %s/m² | %s',
-            $p->direccion, $p->ciudad, $p->tipo, (float) $p->tamano, $p->numero_habitaciones, $p->banos ?? '?',
+            '- %s, %s | %s | %s | %d hab | %s baños | %s | %s/m² | %s',
+            $p->direccion, $p->ciudad, $p->tipo, area_m2($p->tamano), $p->numero_habitaciones, $p->banos ?? '?',
             cop($p->precio), cop($p->precio / $p->tamano), $p->estado
         ))->implode("\n");
 
@@ -139,7 +139,8 @@ class AsistenteInmobiliario
         $mensajes = collect($historial)
             ->filter(fn ($m) => in_array($m['role'] ?? null, ['user', 'assistant'], true) && filled($m['content'] ?? null))
             ->take(-10)
-            ->map(fn ($m) => ['role' => $m['role'], 'content' => (string) $m['content']])
+            // Cada mensaje anterior se recorta a 8.000 caracteres para acotar el costo en tokens
+            ->map(fn ($m) => ['role' => $m['role'], 'content' => mb_substr((string) $m['content'], 0, 8000)])
             ->values()
             ->push(['role' => 'user', 'content' => $pregunta])
             ->all();
@@ -156,7 +157,7 @@ class AsistenteInmobiliario
         $transacciones = Transaccion::with(['propiedad', 'cliente'])->orderBy('fecha_transaccion')->get();
 
         $lineasPropiedades = $propiedades->map(fn (Propiedad $p) => implode(' | ', [
-            "#{$p->id}", $p->direccion, $p->ciudad ?? '-', $p->tipo, (float) $p->tamano.' m²',
+            "#{$p->id}", $p->direccion, $p->ciudad ?? '-', $p->tipo, area_m2($p->tamano),
             $p->numero_habitaciones.' hab', ($p->banos ?? '-').' baños', cop($p->precio), $p->estado,
         ]))->implode("\n");
 
@@ -200,7 +201,7 @@ class AsistenteInmobiliario
         $articulo = $tipo === 'casa' ? 'Hermosa casa' : ($tipo === 'apartamento' ? 'Cómodo apartamento' : 'Amplio local comercial');
         $ubicacion = collect([$this->barrio($datos['direccion'] ?? ''), $datos['ciudad'] ?? null])->filter()->implode(', ');
 
-        $partes = [$articulo.($ubicacion ? " ubicado en {$ubicacion}," : '').' con '.((float) ($datos['tamano'] ?? 0)).' m² de área.'];
+        $partes = [$articulo.($ubicacion ? " ubicado en {$ubicacion}," : '').' con '.area_m2($datos['tamano'] ?? 0).' de área.'];
 
         $contar = fn (int $n, string $singular, string $plural) => $n.' '.($n === 1 ? $singular : $plural);
 
@@ -235,7 +236,7 @@ class AsistenteInmobiliario
             'Tipo' => $datos['tipo'] ?? null,
             'Dirección' => $datos['direccion'] ?? null,
             'Ciudad' => $datos['ciudad'] ?? null,
-            'Área' => isset($datos['tamano']) ? (float) $datos['tamano'].' m²' : null,
+            'Área' => isset($datos['tamano']) ? area_m2($datos['tamano']) : null,
             'Habitaciones' => $datos['numero_habitaciones'] ?? null,
             'Baños' => $datos['banos'] ?? null,
             'Precio' => ! empty($datos['precio']) ? cop($datos['precio']) : null,
