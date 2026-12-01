@@ -6,6 +6,7 @@ use App\Models\Cliente;
 use App\Models\Propiedad;
 use App\Models\Transaccion;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Asistente inmobiliario: redacta anuncios, estima precios y responde
@@ -193,16 +194,25 @@ class AsistenteInmobiliario
      */
     public function comparables(array $datos, ?int $excluirId = null): Collection
     {
-        $consulta = fn () => Propiedad::query()
+        $delTipo = Propiedad::query()
             ->where('tamano', '>', 0)
             ->when($excluirId, fn ($q) => $q->whereKeyNot($excluirId))
-            ->when($datos['tipo'] ?? null, fn ($q, $tipo) => $q->where('tipo', mb_strtolower($tipo)));
+            ->when($datos['tipo'] ?? null, fn ($q, $tipo) => $q->where('tipo', mb_strtolower($tipo)))
+            ->get();
 
-        $mismaCiudad = filled($datos['ciudad'] ?? null)
-            ? $consulta()->where('ciudad', $datos['ciudad'])->get()
-            : collect();
+        // La ciudad se compara sin mayúsculas ni tildes: SQLite las distingue y "bogota" o "BOGOTÁ" no
+        // coincidían con "Bogotá", así que el rango salía de todas las ciudades del tipo
+        $ciudad = self::claveCiudad($datos['ciudad'] ?? null);
+        $mismaCiudad = $ciudad === ''
+            ? collect()
+            : $delTipo->filter(fn (Propiedad $p) => self::claveCiudad($p->ciudad) === $ciudad)->values();
 
-        return $mismaCiudad->count() >= 3 ? $mismaCiudad : $consulta()->get();
+        return $mismaCiudad->count() >= 3 ? $mismaCiudad : $delTipo;
+    }
+
+    private static function claveCiudad(?string $ciudad): string
+    {
+        return Str::lower(Str::ascii(trim((string) $ciudad)));
     }
 
     private function describirLocal(array $datos): string
@@ -256,7 +266,7 @@ class AsistenteInmobiliario
 
     private function descripcionComparables(array $datos, Collection $comparables): string
     {
-        $ciudades = $comparables->pluck('ciudad')->unique();
+        $ciudades = $comparables->pluck('ciudad')->unique(fn ($ciudad) => self::claveCiudad($ciudad));
 
         return ($datos['tipo'] ?? 'mismo tipo').($ciudades->count() === 1 ? ' en '.$ciudades->first() : ' en varias ciudades');
     }

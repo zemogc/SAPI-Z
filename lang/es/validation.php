@@ -32,6 +32,11 @@ return [
         'uncompromised' => 'La :attribute aparece en una filtración de datos. Elige otra.',
     ],
 
+    // Valores de las reglas que se muestran en el mensaje: before_or_equal:today decía "a today"
+    'values' => [
+        'fecha_transaccion' => ['today' => 'hoy'],
+    ],
+
     'attributes' => [
         'name' => 'nombre',
         'password' => 'contraseña',
