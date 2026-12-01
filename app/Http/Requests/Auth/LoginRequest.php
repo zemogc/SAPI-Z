@@ -21,6 +21,17 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * El registro y el perfil guardan el correo en minúsculas, pero SQLite compara distinguiendo
+     * mayúsculas: "Ana@Correo.co" no encontraba la cuenta "ana@correo.co".
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->email)) {
+            $this->merge(['email' => Str::lower(trim($this->email))]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, Rule|array|string>

@@ -6,6 +6,7 @@ use App\Http\Requests\PropiedadRequest;
 use App\Models\Propiedad;
 use App\Services\IA\AsistenteInmobiliario;
 use App\Services\IA\ErrorIA;
+use App\Support\MarkdownSinImagenes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -42,7 +43,7 @@ class AsistenteController extends Controller
 
             return [
                 'respuesta' => $respuesta,
-                'html' => Str::markdown($respuesta, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
+                'html' => Str::markdown($respuesta, ['html_input' => 'strip', 'allow_unsafe_links' => false], [new MarkdownSinImagenes]),
             ];
         });
     }

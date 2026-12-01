@@ -200,7 +200,9 @@ class AsistenteInmobiliario
         $articulo = $tipo === 'casa' ? 'Hermosa casa' : ($tipo === 'apartamento' ? 'Cómodo apartamento' : 'Amplio local comercial');
         $ubicacion = collect([$this->barrio($datos['direccion'] ?? ''), $datos['ciudad'] ?? null])->filter()->implode(', ');
 
-        $partes = [$articulo.($ubicacion ? " ubicado en {$ubicacion}," : '').' con '.((float) ($datos['tamano'] ?? 0)).' m² de área.'];
+        // Sin área escrita todavía no se menciona (antes decía "con 0 m² de área")
+        $area = (float) ($datos['tamano'] ?? 0);
+        $partes = [$articulo.($ubicacion ? " ubicado en {$ubicacion}" : '').($area > 0 ? ($ubicacion ? ',' : '')." con {$area} m² de área." : '.')];
 
         $contar = fn (int $n, string $singular, string $plural) => $n.' '.($n === 1 ? $singular : $plural);
 
