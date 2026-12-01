@@ -17,7 +17,10 @@ class ClienteController extends Controller
             ->withSum('transacciones', 'monto_transaccion')
             ->buscar($request->query('q'))
             ->when($request->query('tipo'), fn ($q, $tipo) => $q->where('tipo', $tipo))
+            // Orden total: con solo "nombre" los homónimos se repetían o faltaban entre páginas
             ->orderBy('nombre')
+            ->orderBy('apellido')
+            ->orderBy('id')
             ->paginate(12)
             ->withQueryString();
 

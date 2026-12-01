@@ -27,9 +27,15 @@ class TransaccionRequest extends FormRequest
             'cliente_id' => ['required', 'exists:clientes,id'],
             'tipo_transaccion' => ['required', Rule::in(Transaccion::TIPOS)],
             'fecha_transaccion' => ['required', 'date', 'before_or_equal:today'],
-            'monto_transaccion' => ['required', 'numeric', 'min:1'],
+            // La columna es decimal(15,2): un valor mayor da 500 en MySQL estricto
+            'monto_transaccion' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
             'notas' => ['nullable', 'string', 'max:2000'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['monto_transaccion.max' => 'El monto no puede superar $ 9.999.999.999.999.'];
     }
 
     public function attributes(): array

@@ -133,6 +133,26 @@ class AsistenteTest extends TestCase
         $this->assertSame('user', $proveedor->ultimosMensajes[2]['role']);
     }
 
+    public function test_el_chat_sigue_respondiendo_despues_de_once_preguntas(): void
+    {
+        // El chat reenvía toda la conversación: tras 11 preguntas el historial tiene 22 mensajes y
+        // la regla max:20 rechazaba con 422 esa pregunta y todas las siguientes.
+        $proveedor = $this->proveedorFalso();
+        $historial = collect(range(1, 22))
+            ->map(fn ($i) => ['role' => $i % 2 ? 'user' : 'assistant', 'content' => "Mensaje {$i}"])
+            ->all();
+
+        $this->actingAs($this->user)->postJson(route('asistente.preguntar'), [
+            'pregunta' => 'Pregunta 12',
+            'historial' => $historial,
+        ])->assertOk();
+
+        // Al modelo le llegan los 10 últimos mensajes más la pregunta nueva
+        $this->assertCount(11, $proveedor->ultimosMensajes);
+        $this->assertSame('Mensaje 13', $proveedor->ultimosMensajes[0]['content']);
+        $this->assertSame('Pregunta 12', $proveedor->ultimoMensaje);
+    }
+
     public function test_el_markdown_de_la_respuesta_no_permite_html(): void
     {
         $proveedor = $this->proveedorFalso();
