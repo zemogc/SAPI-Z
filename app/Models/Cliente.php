@@ -38,12 +38,18 @@ class Cliente extends Model
             return $query;
         }
 
-        $patron = patron_like($texto);
+        // Cada palabra debe aparecer en alguna columna: "Juan Pablo Gómez" (el nombre completo que
+        // muestra el listado) mezcla nombre y apellido y antes no coincidía con ninguna de las dos
+        foreach (preg_split('/\s+/u', trim($texto), -1, PREG_SPLIT_NO_EMPTY) ?: [trim($texto)] as $palabra) {
+            $patron = patron_like($palabra);
 
-        return $query->where(function (Builder $q) use ($patron) {
-            foreach (['nombre', 'apellido', 'email', 'telefono'] as $columna) {
-                $q->orWhereRaw("{$columna} like ? escape '!'", [$patron]);
-            }
-        });
+            $query->where(function (Builder $q) use ($patron) {
+                foreach (['nombre', 'apellido', 'email', 'telefono'] as $columna) {
+                    $q->orWhereRaw("{$columna} like ? escape '!'", [$patron]);
+                }
+            });
+        }
+
+        return $query;
     }
 }

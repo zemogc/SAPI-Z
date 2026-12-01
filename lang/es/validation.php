@@ -2,10 +2,12 @@
 
 return [
     'accepted' => 'El campo :attribute debe ser aceptado.',
+    'after_or_equal' => 'El campo :attribute debe ser una fecha posterior o igual a :date.',
     'before_or_equal' => 'El campo :attribute debe ser una fecha anterior o igual a :date.',
     'confirmed' => 'La confirmación de :attribute no coincide.',
     'current_password' => 'La contraseña es incorrecta.',
     'date' => 'El campo :attribute no es una fecha válida.',
+    'date_format' => 'El campo :attribute debe tener el formato :format.',
     'email' => 'El campo :attribute debe ser un correo electrónico válido.',
     'exists' => 'El :attribute seleccionado no es válido.',
     'in' => 'El :attribute seleccionado no es válido.',

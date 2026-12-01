@@ -19,6 +19,10 @@ class LimpiarNumerosTest extends TestCase
             'decimal anglosajón' => ['2500000.50', '2500001'],
             'mil doscientos cincuenta' => ['1.250', '1250'],
             'sin cifras' => ['abc', null],
+            // Notación colombiana de millones con apóstrofo (antes "350'000.000" quedaba en 350)
+            'millones con apóstrofo' => ["$ 350'000.000", '350000000'],
+            'millones con apóstrofo tipográfico' => ['1’200.000', '1200000'],
+            'apóstrofo y centavos' => ["2'500.000,50", '2500001'],
         ];
     }
 
@@ -32,6 +36,7 @@ class LimpiarNumerosTest extends TestCase
             'miles y decimal colombianos' => ['1.200,5', '1200.5'],
             'miles y decimal anglosajones' => ['1,200.5', '1200.5'],
             'miles con unidad' => ['1.200 m²', '1200'],
+            'miles con apóstrofo' => ["1'200,5 m²", '1200.5'],
         ];
     }
 

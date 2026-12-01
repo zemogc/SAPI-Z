@@ -74,7 +74,13 @@ class TransaccionController extends Controller
 
     private function filtrar(Builder $query, Request $request): Builder
     {
-        $request->validate(['tipo' => ['nullable', 'string'], 'desde' => ['nullable', 'date'], 'hasta' => ['nullable', 'date']]);
+        // Solo AAAA-MM-DD (lo que envía el selector de fecha): whereDate compara texto en SQLite y
+        // "2026-1-5" o "05/01/2026", válidos para la regla date, filtraban mal listado, total y CSV
+        $request->validate([
+            'tipo' => ['nullable', 'string'],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d'],
+        ]);
 
         return $query
             ->when($request->query('tipo'), fn ($q, $tipo) => $q->where('tipo_transaccion', $tipo))

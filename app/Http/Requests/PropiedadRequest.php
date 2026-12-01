@@ -97,6 +97,9 @@ class PropiedadRequest extends FormRequest
      */
     protected static function aNumero(string $valor): ?string
     {
+        // Apóstrofo de millones ("$ 350'000.000", "1’200.000"): antes cortaba la cifra y quedaba $ 350
+        $valor = preg_replace('/(?<=\d)[\'\x{2019}\x{00B4}](?=\d)/u', '', $valor) ?? $valor;
+
         // Solo la primera cifra escrita: "85.5 m2" no debe sumar el "2" de la unidad
         if (! preg_match('/\d[\d.,\s]*/u', $valor, $coincidencia, PREG_OFFSET_CAPTURE)) {
             return null;
