@@ -86,7 +86,8 @@ class AsistenteController extends Controller
             'ciudad' => ['nullable', 'string', 'max:120'],
             'numero_habitaciones' => ['nullable', 'integer', 'min:0', 'max:50'],
             'banos' => ['nullable', 'integer', 'min:0', 'max:30'],
-            'precio' => ['nullable', 'numeric'],
+            // Vacío o 0 es «sin precio»; un negativo ya no llega convertido en positivo
+            'precio' => ['nullable', 'numeric', 'min:0'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
         ], [], ['tamano' => 'área', 'tipo' => 'tipo de inmueble']);
     }

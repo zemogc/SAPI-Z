@@ -82,9 +82,12 @@ class TransaccionController extends Controller
 
     public function create(Request $request)
     {
+        // ?propiedad[]=1 llegaba como arreglo y la vista lo convertía a texto (500): se ignora
+        $propiedad = filter_var($request->query('propiedad'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
         return view('transacciones.new', [
             'transaccion' => new Transaccion([
-                'propiedad_id' => $request->query('propiedad'),
+                'propiedad_id' => $propiedad === false ? null : $propiedad,
                 'fecha_transaccion' => now(),
             ]),
             'propiedades' => Propiedad::orderBy('direccion')->get(),
