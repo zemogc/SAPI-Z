@@ -23,8 +23,8 @@ class TransaccionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'propiedad_id' => ['required', 'exists:propiedades,id'],
-            'cliente_id' => ['required', 'exists:clientes,id'],
+            'propiedad_id' => ['required', 'integer', 'exists:propiedades,id'],
+            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
             'tipo_transaccion' => ['required', Rule::in(Transaccion::TIPOS)],
             'fecha_transaccion' => ['required', 'date', 'before_or_equal:today'],
             // La columna es decimal(15,2): un valor mayor da 500 en MySQL estricto
