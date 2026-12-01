@@ -144,7 +144,15 @@ class AsistenteInmobiliario
             ->push(['role' => 'user', 'content' => $pregunta])
             ->all();
 
-        return trim($this->proveedor->texto($instrucciones, $mensajes, $this->contextoCartera()));
+        $respuesta = trim($this->proveedor->texto($instrucciones, $mensajes, $this->contextoCartera()));
+
+        // Una respuesta vacía (p. ej. cortada por max_tokens antes de escribir) quedaba en el historial
+        // del chat y, como el historial exige contenido, todas las preguntas siguientes daban 422.
+        if ($respuesta === '') {
+            throw new ErrorIA('El asistente no devolvió una respuesta. Intenta de nuevo.');
+        }
+
+        return $respuesta;
     }
 
     /**
