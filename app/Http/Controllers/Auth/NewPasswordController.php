@@ -20,6 +20,11 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): View
     {
+        // ?email[]=… llegaba como arreglo y la vista lo convertía a texto (500): se ignora
+        if (! is_string($request->query('email'))) {
+            $request->query->remove('email');
+        }
+
         return view('auth.reset-password', ['request' => $request]);
     }
 

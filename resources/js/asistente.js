@@ -78,8 +78,10 @@ export function chatAsistente({ url }) {
             const pregunta = (texto ?? this.pregunta).trim();
             if (!pregunta || this.cargando) return;
 
+            // El servidor solo usa los 10 últimos mensajes
             const historial = this.mensajes
                 .filter((m) => !m.error)
+                .slice(-10)
                 .map(({ role, content }) => ({ role, content }));
 
             this.mensajes.push({ role: 'user', content: pregunta });

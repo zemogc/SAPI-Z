@@ -30,6 +30,12 @@ class AsistenteController extends Controller
 
     public function preguntar(Request $request): JsonResponse
     {
+        // El chat reenvía toda la conversación y el modelo solo usa los 10 últimos mensajes
+        // (AsistenteInmobiliario::responder); sin recortarla, desde la pregunta 12 max:20 daba 422.
+        if (is_array($request->input('historial'))) {
+            $request->merge(['historial' => array_slice($request->input('historial'), -10)]);
+        }
+
         $datos = $request->validate([
             'pregunta' => ['required', 'string', 'max:1000'],
             'historial' => ['array', 'max:20'],
@@ -75,12 +81,14 @@ class AsistenteController extends Controller
 
         return $request->validate([
             'tipo' => ['required', Rule::in(Propiedad::TIPOS)],
-            'tamano' => [$requiereArea ? 'required' : 'nullable', 'numeric', 'min:1'],
+            // Mismo tope que el formulario: un área enorme daba "INF m²" y rangos de precio desbordados
+            'tamano' => [$requiereArea ? 'required' : 'nullable', 'numeric', 'min:1', 'max:100000'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'ciudad' => ['nullable', 'string', 'max:120'],
             'numero_habitaciones' => ['nullable', 'integer', 'min:0', 'max:50'],
             'banos' => ['nullable', 'integer', 'min:0', 'max:30'],
-            'precio' => ['nullable', 'numeric'],
+            // Vacío o 0 es «sin precio»; un negativo ya no llega convertido en positivo
+            'precio' => ['nullable', 'numeric', 'min:0'],
             'descripcion' => ['nullable', 'string', 'max:5000'],
         ], [], ['tamano' => 'área', 'tipo' => 'tipo de inmueble']);
     }
