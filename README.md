@@ -15,7 +15,7 @@ y deja que la IA redacte anuncios, estime precios y responda preguntas sobre tu 
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
 ![Claude](https://img.shields.io/badge/IA-Claude-D97757?logo=anthropic&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-59_passing-10b989)
+![Tests](https://img.shields.io/badge/tests-121_passing-10b989)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
 <img src="docs/screenshots/03-panel.png" alt="Panel principal de SAPI-Z" width="100%">
@@ -135,7 +135,7 @@ La configuración por defecto usa SQLite. Para MySQL, cambia `DB_CONNECTION` y l
 php artisan test
 ```
 
-62 pruebas cubren el CRUD, las validaciones, la sincronización del estado de las propiedades, los indicadores del panel, la exportación CSV y el asistente. Las pruebas del asistente usan un proveedor falso y un transporte HTTP simulado que verifica la petición exacta enviada a la API, así que no consumen tokens.
+121 pruebas cubren el CRUD, las validaciones, la sincronización del estado de las propiedades, los indicadores del panel, la exportación CSV y el asistente. Las pruebas del asistente usan un proveedor falso y un transporte HTTP simulado que verifica la petición exacta enviada a la API, así que no consumen tokens.
 
 ## Verificación
 
@@ -143,7 +143,7 @@ Verificación manual de la migración a **Laravel 12.74** (PR #45), hecha el 28-
 
 | Qué | Cómo | Resultado |
 |---|---|---|
-| Suite del proyecto | `php artisan test` dentro del contenedor | **62 pruebas, 187 aserciones, todas en verde** |
+| Suite del proyecto | `php artisan test` dentro del contenedor | **121 pruebas, 375 aserciones, todas en verde** |
 | Arranque del contenedor | `docker run` con el entrypoint real (`artisan serve`) | Responde 200 en `/` y `/login`; sin avisos ni errores en el log |
 | Login | `demo@sapiz.co` / `password` por HTTP: formulario, token CSRF, redirección | Entra al panel y `/dashboard` responde 200; una contraseña incorrecta no entra |
 | Asistente en modo local (sin clave) | `/asistente/preguntar`, `/describir`, `/estimar` | Responden 200 con el modo local (estimación con 13 comparables) |
