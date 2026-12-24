@@ -42,6 +42,9 @@ export function asistentePropiedad({ urlDescribir, urlEstimar, propiedadId = nul
 
         async estimar() {
             await this.ejecutar('precio', async () => {
+                // La estimación anterior es de otros datos: si esta falla, no debe quedar a la vista
+                // (con «Usar precio sugerido») junto al error.
+                this.estimacion = null;
                 const { data } = await axios.post(urlEstimar, this.datos());
                 this.estimacion = data;
             });
