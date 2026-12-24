@@ -65,6 +65,25 @@ export function asistentePropiedad({ urlDescribir, urlEstimar, propiedadId = nul
     };
 }
 
+// AsistenteController::preguntar admite hasta 8.000 caracteres por mensaje del historial y usa
+// los 10 últimos. Una respuesta más larga (p. ej. una tabla de la cartera) se reenviaba completa
+// y todas las preguntas siguientes recibían un 422.
+const MAX_CARACTERES_HISTORIAL = 8000;
+
+/**
+ * Historial que se envía con cada pregunta: los 10 últimos mensajes sin error,
+ * cada uno recortado sin partir caracteres (un emoji partido deja un JSON que PHP no lee).
+ */
+export function historialParaEnviar(mensajes) {
+    return mensajes
+        .filter((m) => !m.error)
+        .slice(-10)
+        .map(({ role, content }) => ({
+            role,
+            content: Array.from(String(content ?? '').trim() || '…').slice(0, MAX_CARACTERES_HISTORIAL).join(''),
+        }));
+}
+
 /**
  * Chat con el asistente sobre la cartera.
  */
@@ -78,11 +97,7 @@ export function chatAsistente({ url }) {
             const pregunta = (texto ?? this.pregunta).trim();
             if (!pregunta || this.cargando) return;
 
-            // El servidor solo usa los 10 últimos mensajes
-            const historial = this.mensajes
-                .filter((m) => !m.error)
-                .slice(-10)
-                .map(({ role, content }) => ({ role, content }));
+            const historial = historialParaEnviar(this.mensajes);
 
             this.mensajes.push({ role: 'user', content: pregunta });
             this.pregunta = '';
