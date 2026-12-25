@@ -193,16 +193,26 @@ class AsistenteInmobiliario
      */
     public function comparables(array $datos, ?int $excluirId = null): Collection
     {
-        $consulta = fn () => Propiedad::query()
+        $todas = Propiedad::query()
             ->where('tamano', '>', 0)
             ->when($excluirId, fn ($q) => $q->whereKeyNot($excluirId))
-            ->when($datos['tipo'] ?? null, fn ($q, $tipo) => $q->where('tipo', mb_strtolower($tipo)));
+            ->when($datos['tipo'] ?? null, fn ($q, $tipo) => $q->where('tipo', mb_strtolower($tipo)))
+            ->get();
 
-        $mismaCiudad = filled($datos['ciudad'] ?? null)
-            ? $consulta()->where('ciudad', $datos['ciudad'])->get()
+        // La ciudad se compara sin mayúsculas ni espacios de más: con where('ciudad', ...) "bogotá"
+        // no encontraba las de "Bogotá" (SQLite y PostgreSQL distinguen mayúsculas) y la estimación
+        // se hacía con las propiedades de todas las ciudades
+        $ciudad = $this->normalizarCiudad($datos['ciudad'] ?? null);
+        $mismaCiudad = $ciudad !== ''
+            ? $todas->filter(fn (Propiedad $p) => $this->normalizarCiudad($p->ciudad) === $ciudad)->values()
             : collect();
 
-        return $mismaCiudad->count() >= 3 ? $mismaCiudad : $consulta()->get();
+        return $mismaCiudad->count() >= 3 ? $mismaCiudad : $todas;
+    }
+
+    private function normalizarCiudad(?string $ciudad): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $ciudad)));
     }
 
     private function describirLocal(array $datos): string
