@@ -30,10 +30,15 @@ class DashboardController extends Controller
 
         $porEstado = Propiedad::selectRaw('estado, count(*) as total')->groupBy('estado')->pluck('total', 'estado');
 
+        // "Bogotá", "bogotá" y "Bogotá  " eran barras distintas: se agrupan sin mayúsculas ni
+        // espacios de más, y la barra lleva la forma escrita más usada
+        $limpiarCiudad = fn (string $ciudad) => trim(preg_replace('/\s+/u', ' ', $ciudad));
         $precioM2PorCiudad = Propiedad::whereNotNull('ciudad')->where('tamano', '>', 0)
             ->get(['ciudad', 'precio', 'tamano'])
-            ->groupBy('ciudad')
-            ->map(fn ($grupo) => round($grupo->avg(fn ($p) => $p->precio / $p->tamano)))
+            ->groupBy(fn ($p) => mb_strtolower($limpiarCiudad($p->ciudad)))
+            ->mapWithKeys(fn ($grupo) => [
+                $grupo->countBy(fn ($p) => $limpiarCiudad($p->ciudad))->sortDesc()->keys()->first() => round($grupo->avg(fn ($p) => $p->precio / $p->tamano)),
+            ])
             ->sortDesc();
 
         $disponibles = Propiedad::disponibles();
